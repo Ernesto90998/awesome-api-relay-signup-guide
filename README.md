@@ -1,103 +1,96 @@
-# API Relay Signup Guide: Access Requirements, Pricing Checks and Buying Notes
+# API Relay Signup Guide (2026): Protocol Fit, Payment Checks and Account Verification
 
-## The Answer First: Stop Hunting for the Lowest Multiplier
+> Updated 2026-12-22: run 5 checks before topping up; choose by protocol compatibility first, while current catalog counts and paid-call bills remain unknown.
 
-If you just want one entry point for Claude Code, Codex, or your own scripts, start with one of these two — both of
-them we have registered and logged into ourselves, and both display a card (Stripe) checkout on their top-up page — we did not test whether a foreign-issued card is accepted:
+This guide is for English-speaking developers evaluating API relays for Claude Code, Codex, CLI tools, or custom scripts. It separates public-page evidence from account registration evidence and from funded-call evidence. The original station observations below are dated 2026-11-02 to 2026-11-03; the structure and verification boundaries were updated on 2026-12-22. A listed endpoint or a successful signup is not proof that a model call, a payment, or a bill behaves as claimed.
 
-- **Want the widest model catalog: api.foo.** Our 2026-11-02 capture of the public directory showed 86 models on screen, and a 2026-11-03 re-check found 42 pricing groups across multiple protocol endpoints — good for people who read price tables. The model count moves as the site adds and removes models; check the live page before quoting a number.
-![api.foo public model directory (2026-11-02 snapshot; this capture shows 86 models on screen — the 42-group figure in the text is the 2026-11-03 re-check)](assets/api.foo-models.png)
+## 60-second answer
 
-- **Want a simpler price list: TeamoRouter.** 30 models, text and video priced separately — good for people who don't want to decode group multipliers.
-![TeamoRouter public model catalog (snapshot 2026-11-02)](assets/teamorouter.cn-models.png)
-
-A third station, **OneHop**, appears below only as a pricing-structure reference: it lists input, cache read, cache
-write and long-context tiers separately, which is the clearest structure of the three if you feed large codebases.
-We could not complete its sign-up (its anti-bot challenge never loaded for us), so we are **not** recommending it as a
-
-![OneHop public pricing page (snapshot 2026-11-02)](assets/onehop.ai-pricing.png)
-
-This is not a speed ranking. We have not made paid calls through any of them, so we will not tell you which is "fastest."
-
-### Why This List Is Not a Copy-Paste
-
-Our research log covers 13 candidate entries, not 13 completed sign-up attempts. api.foo, TeamoRouter and Jizhi API reached authenticated accounts. Only api.foo and TeamoRouter completed sign-up end to end. Jizhi's later affiliate-page access failed; that does not undo its successful registration. Some other entries stopped before a registration attempt began. api.foo's first verification code landed in Junk and was alphanumeric — our digits-only parser missed it until we fixed the regex and completed registration in the same session. At TeamoRouter, the invite-code box was mistaken for a captcha field on the first pass; the script safely aborted and we finished with the real `#verify-code` field. OneHop's Turnstile never loaded for us, and we did not bypass it.
-
-That is why the three stations above are not at the same verification level — and we label which is which.
-**How far each one actually got:** api.foo and TeamoRouter both completed registration and login on our own account. OneHop never got past its anti-bot challenge on our side, so everything we say about OneHop here comes from its public pages, not from an account we hold. No station below has been topped up or called yet.
-
-### Can an English Reader Actually Register and Pay?
-
-This is the question that decides whether any of the three is worth recommending to an English reader at all, so the answer is stated per station rather than assumed:
-
-- **api.foo** — registration is email + username + a 6-character alphanumeric code (ours arrived in Junk). Payment methods shown on the top-up page include Alipay, WeChat Pay, **Stripe card checkout** and USDT. The page displays a card checkout; we did not complete a card payment, so whether a foreign-issued card is accepted there remains untested. Public pricing is shown in CNY (¥) per 1M tokens or per request.
-- **TeamoRouter** — the English-language dashboard is the default surface and it shows a Stripe checkout entry; balances are denominated in USD and top-up options run $10 / $20 / $50 / $200. We did not confirm a live CNY-to-USD rate or an Alipay top-up, so we do not claim one.
-- **OneHop** — an English-language public pricing page in USD. We could not complete registration ourselves, so its payment path and documentation support are **unverified** — treat that as unknown, not as working.
-
-We have not funded or called any of the three services discussed here. We inspected public pricing and the api.foo and TeamoRouter account dashboards, not completed payments or usage bills. OneHop remains a public-page reference only; its sign-up and payment path are unverified.
-
-## Which API Protocol and Which Client
-
-Whichever station you pick, the practical question is: can your client speak to it without rewriting your code?
-
-| Station | Protocol shape | Client fit | Evidence level |
+| If your priority is... | Start with... | Published evidence | Hard boundary |
 |---|---|---|---|
-| **api.foo** | Model cards are tagged by endpoint family — Anthropic-style (`/v1/messages`), OpenAI Chat/Responses-style, Gemini-style, plus image models. Endpoint tags overlap, so **you cannot add them up to get a model count**. | Claude Code (Anthropic endpoint), Codex (OpenAI endpoint), or your own script — **you still have to send one request to see it work** | Endpoint tags read off the public model directory; **we made no request** |
-| **TeamoRouter** | Public base URL shown on its own pages in the form `https://api.teamorouter.cn/v1`; the vendor states OpenAI- and Anthropic-compatible access | Same client mapping as above | ⚠️ **Vendor statement** — we did not call it; treat "compatible" as unverified until your own request succeeds |
-| **OneHop** | Public pricing page lists input / cache read / cache write / long-context tiers separately | — | ⚠️ We could not sign up; **protocols and client fit unknown** |
+| Broad model and protocol coverage | **api.foo** | 86 models shown on screen on 2026-11-02; 42 pricing groups across protocol endpoints on 2026-11-03 | Counts move and endpoint tags overlap; the current catalog and an authenticated call remain unknown |
+| A shorter price table | **TeamoRouter** | 30 models with text and video priced separately in the 2026-11-02 snapshot; public base URL in its own pages | OpenAI/Anthropic compatibility is a vendor statement; no paid call was measured |
+| Long-context pricing structure | **OneHop** (reference only) | Public page separates input, cache read, cache write, and long-context tiers | Signup did not complete; payment path, protocol support, and account behavior are unknown |
 
-**Why "endpoint tag" is not "model count"**: a single model can be reachable through more than one endpoint
-family, so a directory that lists 81 Chat + 24 Anthropic + 24 Gemini + 11 Response + 5 image entries is still
-one catalog of unique models — the counts overlap by design.
+**Selection rule:** choose a relay only after matching the client protocol, the unit on the price card, and the evidence level. Stop before topping up if the page cannot explain whether its price is per 1M tokens, per request, per image, or per second, or whether a multiplier is already included.
 
-**What would actually settle it** (and what we did **not** do): create one API key, send one minimal request,
-and read one bill line. We have funded nothing and called nothing, so no claim here rests on a measured
-response, latency or deduction.
+## Evidence levels: what was actually verified
 
-## Pricing Checks Before You Top Up
+| Station | Public catalog or pricing inspected | Account evidence | Funded-call evidence | Current status boundary |
+|---|---|---|---|---|
+| **api.foo** | 86 models on screen (2026-11-02); 42 pricing groups (2026-11-03); endpoint families shown on model cards | Registration and login completed on our own account | None; no top-up and no paid request | Current model count, stack limits, and foreign-card acceptance remain unknown |
+| **TeamoRouter** | 30 models in the 2026-11-02 snapshot; text and video prices are separate; public base URL shown by the vendor | Registration and login completed on our own account | None; no top-up and no paid request | Current count, live latency, and CNY-to-USD conversion remain unknown |
+| **OneHop** | Public pricing page in USD with separate cache and long-context fields | Anti-bot challenge did not complete; no account held | None | Protocol support, payment path, and practical signup support are unknown |
 
-⚠️ **There is no safe one-line formula here, and we do not give you one.** A listed per-1M-token price is not a bill: you cannot multiply raw token counts by a per-1M price and call the result what you will pay. **Check these before you top up:**
+The broader research log covered 13 candidates. Three reached authenticated accounts; two completed sign-up end to end. One later public-page access path failed without reversing its earlier account registration. No station in this page was topped up or called.
 
-1. **Unit of the listed price.** Is it per 1M tokens, per request, per image, or per second of video?
-2. **Does the price already include the group multiplier?** If it does, multiplying again double-counts it.
-3. **Cache overlap.** Are cache-read tokens counted again as input tokens on the same request?
-4. **Top-up conversion.** What you pay versus what lands in your account — including any exchange rate or bonus.
-5. **Your currency.** Convert once, at a rate you can name, not at a rate the page implies.
+## Can an English reader register and pay?
 
-**Five traps that turn a "0.1x multiplier" into a normal bill:**
+| Station | Registration path observed | Payment options observed on the public or account page | What remains unknown |
+|---|---|---|---|
+| **api.foo** | Email + username + 6-character alphanumeric code; the first code landed in Junk | Alipay, WeChat Pay, Stripe card checkout, and USDT were displayed | Whether a foreign-issued card is accepted; taxes; live exchange rate |
+| **TeamoRouter** | English dashboard was the default surface; account registration completed | Stripe checkout entry; balance in USD; top-ups shown as $10 / $20 / $50 / $200 | Live CNY-to-USD rate; Alipay availability; card acceptance outside the displayed path |
+| **OneHop** | Public pricing page in USD; signup challenge never completed on our side | Not verified | Account creation, payment methods, and support path are unknown |
 
-1. **Top-up ratio.** What you pay vs. what lands in your account.
-2. **Group multiplier.** The same model can sit in different pricing groups.
-3. **Output price.** Usually several times input — marketing quotes input only.
-4. **Cache pricing.** Reads and writes can be two different numbers.
-5. **Long-context tiers.** Cross the threshold and the price table changes.
+The payment table describes what the page displayed, not a completed transaction. A foreign-issued card, tax treatment, or currency conversion can change the real cost after the listed top-up amount.
 
-## Three Traps That Make "Cheap" Expensive
+## Protocol and client fit
 
-### Trap 1: Balance Units Are Not Dollars
+| Station | Protocol shape | Client fit | Evidence level and next test |
+|---|---|---|---|
+| **api.foo** | Model cards show Anthropic-style `/v1/messages`, OpenAI Chat/Responses-style, Gemini-style, and image endpoint families | Claude Code for Anthropic-shaped requests; Codex or custom scripts for OpenAI-shaped requests | Public directory only; send one minimal authenticated request before adopting it |
+| **TeamoRouter** | Public endpoint shown by the vendor: [TeamoRouter public API endpoint](https://api.teamorouter.cn/v1); vendor states OpenAI- and Anthropic-compatible access | Same client mapping as above | Vendor statement; confirm the path suffix, authentication header, and one model ID with a live request |
+| **OneHop** | Public page exposes cache and long-context pricing fields | Not established | Protocol and client fit are unknown; do not treat as a tested option |
 
-Most relay balances are internal credits. ¥10 of balance is not $10 of API spend. Always compute the top-up ratio first.
+**Endpoint tags are not model counts.** One model can be reachable through more than one request family, so adding Chat, Messages, Gemini, Responses, and image tags double-counts models. Use the catalog's unique model ID when counting, and keep the endpoint evidence separate from the model count.
 
-### Trap 2: Only the Input Multiplier Gets Advertised
+**A compatibility claim is not a successful request.** The missing proof is simple: create a key, send one minimal request in the actual client, and read the response, usage field, and bill line. That step had not been completed for any station in this guide, so latency, error rate, and exact billing behavior remain unknown.
 
-If output costs 3–5× input and your workload is code generation, your real bill is dominated by output. Do the math on your own usage profile before picking a "cheap" station.
+## Five pricing checks before topping up
 
-### Trap 3: Same Model Name ≠ Same Source
+| Check | Question to answer from the official page | Evidence to save | Stop condition |
+|---|---|---|---|
+| 1. Unit | Is the price per 1M tokens, per request, per image, or per second of video? | The exact unit and currency from the page | Unit cannot be identified |
+| 2. Multiplier | Does the listed price already include the group multiplier? | Price, group name, and the rule explaining inclusion | Multiplying twice would change the result and the page does not clarify |
+| 3. Cache overlap | Are cache-read tokens counted again as input tokens on the same request? | Cache-read, cache-write, and input definitions | Cache accounting is missing for a cache-heavy workload |
+| 4. Top-up conversion | How much lands in the account for each payment amount? | Payment amount, credited balance, bonus rule, and timestamp | Ratio changes without a written rule |
+| 5. Currency | What exchange rate and fees apply to the currency you will pay? | Named rate, source timestamp, and card-fee assumption | The page implies a conversion but does not show the rate |
 
-Relays route to different upstreams. A model with the same name can differ in latency, context limits, and behavior. Test with your real prompts before committing.
+## Three traps that make a cheap headline expensive
 
-## What a Real Billing Proof Looks Like
-
-We will not claim "verified billing" until we can show: one Request ID, its usage fields, the bill line, and the balance before and after — all from the same account. That requires a funded call, which we have not made. When we do, this section gets the screenshots.
-
-## How to Choose in 60 Seconds
-
-| Your priority | Start with | Why |
+| Trap | Why it misleads | Required check |
 |---|---|---|
-| Model variety + protocols | **api.foo** | 86 models on screen in our 2026-11-02 capture, 42 groups at our 2026-11-03 re-check, multi-protocol endpoints |
-| Simple, readable pricing | **TeamoRouter** | 30 models, text/video split |
-| Long-context economics | **OneHop** (reference only, sign-up unverified by us) | Cache and long-context priced separately |
+| **Balance units are not dollars** | Internal credits can look like currency while representing a different top-up ratio | Compute the ratio between payment and credited balance before comparing stations |
+| **Only the input multiplier is advertised** | Code generation is output-heavy; a low input multiplier can still produce a high bill | Recalculate with your input-to-output ratio, including cache and long-context tiers |
+| **The same model name can use a different source** | Routing upstreams can change latency, context handling, and behavior even when the ID matches | Send the real workload in a small run and compare response, usage, and billing line |
 
-**Before you commit real money:** send one minimal request, read one real bill, and check whether the balance deduction matches. Then scale up.
+## What a real billing proof looks like
 
-<small>Fact-checked against public pages on 2026-11-02 (model count: 86 shown on screen), group count re-checked 2026-11-03 (42 groups). No paid calls were made through any station listed. Terms change — verify current pricing at checkout.</small>
+A billing-proof capture needs four items from the same account and timestamp: (1) a Request ID, (2) the response's usage fields, (3) the matching bill line, and (4) the balance before and after the request. This guide has none of those for a funded call, so it does not claim verified billing. Capture those four items before scaling traffic, and keep the raw evidence outside the public README.
+
+## Decision rule and stop boundaries
+
+| Your constraint | Choose | Why | When to stop |
+|---|---|---|---|
+| Need model breadth and more than one protocol family | api.foo | The public directory showed multiple endpoint families and 86 models on 2026-11-02 | Current catalog cannot be inspected or a minimal client request fails |
+| Need a shorter price table with text/video separation | TeamoRouter | 30 models and separate text/video pricing were visible; the vendor publishes a base URL | Vendor compatibility statement cannot be confirmed with one request or top-up units are unclear |
+| Need a reference for long-context pricing structure | OneHop, reference only | The public page separates input, cache read, cache write, and long-context tiers | Signup remains blocked or any payment/protocol field is unknown |
+| Need a speed ranking | None | No paid call, latency sample, or provider-side routing evidence was collected | Stop: this guide cannot answer that question |
+
+## Verification questions
+
+**Is this page a speed ranking?** No. It compares what the public or account pages show and labels how far verification went. Latency and real provider selection were not measured.
+
+**Does a completed signup prove the API works?** No. Account creation only proves the registration path. A minimal request and a matching bill line are still required.
+
+**Can an English reader use a Stripe checkout page?** A displayed Stripe entry is not proof that a foreign-issued card is accepted. api.foo and TeamoRouter showed card paths, but this guide did not complete a card payment and marks acceptance unknown.
+
+**Why does TeamoRouter's base URL not decide compatibility by itself?** A base URL only supplies the host. The client must still use the correct path suffix, authentication header, model ID, and request schema.
+
+**Which facts are current as of 2026-12-22?** The evidence-boundary structure and verification wording were updated on 2026-12-22. The station counts and observed registration/payment details remain dated 2026-11-02 to 2026-11-03; current counts, prices, live availability, and latency are unknown until rechecked.
+
+## Same-account reading path
+
+- [Ernesto90998 public account index](https://github.com/Ernesto90998/Ernesto90998) — full same-account repository map.
+- [TeamoRouter verification playbook](https://github.com/Ernesto90998/teamorouter-review-en) — billing units, protocol setup, and account checks.
+- [CometAPI Claude Code, Codex CLI and Cline gateway setup](https://github.com/Ernesto90998/cometapi-claude-code-codex-gateway-setup-2026) — base URLs, protocol routing, retry rules, and fallback boundaries.
